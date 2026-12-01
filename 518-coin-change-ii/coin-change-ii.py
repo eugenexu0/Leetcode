@@ -1,20 +1,16 @@
-class Solution(object):
-    def change(self, amount, coins):
-        """
-        :type amount: int
-        :type coins: List[int]
-        :rtype: int
-        """
-        arr = [0] * (amount + 1)
-        arr[0] = 1
-        for coin in coins:
-            for index in range(1, amount+1):
-                if index >= coin:
-                    arr[index] += arr[index - coin]
-                
+class Solution:
+    def change(self, amount: int, coins: list[int]) -> int:
+        dp = [[0] * (amount + 1) for _ in range(len(coins) + 1)]
 
-        return arr[amount]
-
-
-
-        
+        for i in range(len(coins) - 1, -1, -1):
+            for remaining in range(amount + 1):
+                if remaining == 0:
+                    dp[i][remaining] = 1
+                    continue
+                if remaining - coins[i] >= 0:
+                    num_ways_take = dp[i][remaining - coins[i]]
+                else:
+                    num_ways_take = 0
+                num_ways_skip = dp[i + 1][remaining]
+                dp[i][remaining] = num_ways_take + num_ways_skip
+        return dp[0][amount]
